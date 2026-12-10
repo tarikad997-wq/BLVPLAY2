@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /results
 Disallow: /legend/
-
+Disallow: /admin
 Sitemap: https://blvplay.site/sitemap.xml

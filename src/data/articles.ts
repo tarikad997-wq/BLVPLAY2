@@ -1,3 +1,18 @@
+import { resolveContent, type ArticleRedirect } from "../../scripts/lib/content-core.mjs";
+import { MOROCCO_ARTICLES } from "./moroccoArticles";
+
+/** صورة داخل public. الأبعاد اختيارية، الافتراضي 1600×900 (16:9). */
+export interface ArticleImage {
+  /** مثل "/articles/my-slug/cover.webp" */
+  src: string;
+  /** وصف حقيقي للصورة لقارئات الشاشة ومحركات البحث. */
+  alt: string;
+  /** سطر صغير تحت الصورة (مصدر أو توضيح). اختياري. */
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
 export interface Article {
   slug: string;
   title: string;
@@ -5,12 +20,30 @@ export interface Article {
   /** ISO date the guide was written. */
   date: string;
   category: string;
-  /** Sections: heading + paragraphs. */
-  sections: readonly { heading: string; paragraphs: readonly string[] }[];
+  /** صورة الغلاف: تظهر في البطاقة وأعلى المقال. إن غابت يُرسم غلاف تلقائي. */
+  image?: ArticleImage;
+  /** Sections: heading + paragraphs (+ صورة اختيارية بعد العنوان). */
+  sections: readonly {
+    heading: string;
+    paragraphs: readonly string[];
+    image?: ArticleImage;
+  }[];
   related: readonly string[];
 }
 
-export const ARTICLES: readonly Article[] = [
+/** التصنيفات الرياضية الرسمية الخمسة. أدلة الاستخدام خارجها عمداً. */
+export const ARTICLE_CATEGORIES = [
+  "المنتخب المغربي",
+  "الأندية المغربية",
+  "المحترفون المغاربة",
+  "المسابقات الإفريقية",
+  "تاريخ وتحليلات",
+] as const;
+
+/** تصنيف أدلة استخدام المنصة (ليس تصنيفاً رياضياً). */
+export const GUIDE_CATEGORY = "دليل الاستخدام";
+
+const GUIDE_ARTICLES: readonly Article[] = [
   {
     slug: "how-to-record-football-challenge-video",
     title: "كيف تصوّر فيديو تحدي كرة قدم عمودي ناجح",
@@ -77,41 +110,46 @@ export const ARTICLES: readonly Article[] = [
     ],
     related: ["how-to-record-football-challenge-video", "build-your-best-xi-433"]
   },
-  {
-    slug: "build-your-best-xi-433",
-    title: "كيف تبني تشكيلة 4-3-3 متوازنة",
-    excerpt: "قواعد بسيطة لاختيار 11 لاعباً في تشكيلة 4-3-3 دون أن تختل التوازنات بين الدفاع والوسط والهجوم.",
-    date: "2026-10-11",
-    category: "تحليل التشكيلات",
-    sections: [
-      {
-        heading: "ماذا تعني 4-3-3؟",
-        paragraphs: [
-          "الأرقام تصف توزيع لاعبي الميدان: أربعة مدافعين، وثلاثة لاعبي وسط، وثلاثة في الهجوم، إضافة إلى حارس المرمى. المجموع أحد عشر لاعباً. هذه الخطة تمنح عرضاً هجومياً جيداً عبر الجناحين، وتحتاج إلى وسط قادر على الضغط والتغطية."
-        ]
-      },
-      {
-        heading: "ابدأ من الحارس والدفاع",
-        paragraphs: [
-          "الأخطاء الدفاعية هي الأغلى ثمناً، لذلك ابدأ بالحارس ثم بقلبي الدفاع، ثم اختر الظهيرين بحسب قدرتهما على الصعود دون أن يتركا مساحة خلفهما. في BLV Play يظهر في كل مركز اللاعبون المناسبون له فقط، حتى لا تضع حارساً في الهجوم."
-        ]
-      },
-      {
-        heading: "وازن الوسط",
-        paragraphs: [
-          "حاول أن يكون في الوسط لاعب يحمي الدفاع، ولاعب يربط الخطوط، ولاعب أكثر تقدماً يصنع الفرص. ثلاثة لاعبين بنفس الدور يتركون فراغات واضحة."
-        ]
-      },
-      {
-        heading: "أكمل بالهجوم ثم راجع",
-        paragraphs: [
-          "اختر جناحين وصانع أهداف أو مهاجماً صريحاً في المنتصف. بعد أن تكمل الأحد عشر، انظر إلى التشكيلة كاملة: هل تخدم اختياراتك فكرة واحدة؟ إن لم تكن راضياً يمكنك استبدال أي لاعب بالضغط عليه واختيار بديل."
-        ]
-      }
-    ],
-    related: ["play-without-camera-guide", "how-to-record-football-challenge-video"]
-  }
+ 
 ];
+
+/** مقالات الكرة المغربية أولاً، ثم أدلة استخدام المنصة. هذا هو المصدر الاحتياطي المضمون. */
+const TS_ARTICLES: readonly Article[] = [...MOROCCO_ARTICLES, ...GUIDE_ARTICLES];
+
+/**
+ * لقطة المحتوى وقت البناء. الملف يولّده scripts/content-prepare.mjs (أول خطوة في npm run build)
+ * ولا يحتوي إلا على لقطة اجتازت التحقق؛ وإن غاب (مثلاً npm run dev بلا تحضير) يعمل الاحتياط.
+ * import.meta.glob يعيد {} حين لا يوجد الملف، فلا ينكسر الاستيراد.
+ */
+const generatedFiles = import.meta.glob("./generated/articles.snapshot.json", {
+  eager: true,
+  import: "default",
+});
+
+function pickContent(): {
+  articles: readonly Article[];
+  redirects: readonly ArticleRedirect[];
+} {
+  try {
+    const generated = Object.values(generatedFiles)[0] ?? null;
+    const resolved = resolveContent(TS_ARTICLES, generated);
+    return { articles: resolved.articles, redirects: resolved.redirects };
+  } catch {
+    // أي خطأ: مقالات TypeScript فقط وبلا تحويلات (لا تُستعمل تحويلات غير موثوقة).
+    return { articles: TS_ARTICLES, redirects: [] };
+  }
+}
+
+const CONTENT = pickContent();
+
+/** القائمة المعتمدة للواجهة وprerender: TypeScript مدموجاً مع لقطة سليمة إن وُجدت. */
+export const ARTICLES: readonly Article[] = CONTENT.articles;
+
+/**
+ * تحويلات الروابط القديمة (بعد تغيير slug)، مسوّاة إلى الوجهة النهائية ومتحقق منها.
+ * فارغة عند غياب اللقطة أو فشل التحقق منها. يستهلكها prerender لتوليد dist/_redirects.
+ */
+export const ARTICLE_REDIRECTS: readonly ArticleRedirect[] = CONTENT.redirects;
 
 export function getArticle(slug: string): Article | undefined {
   return ARTICLES.find((a) => a.slug === slug);

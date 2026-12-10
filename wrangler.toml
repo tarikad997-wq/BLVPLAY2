@@ -1,0 +1,21 @@
+# BLV Play — إعداد Wrangler للتطوير المحلي والترحيلات (المرحلة B1).
+#
+# تنبيه مهم: لا تضف المفتاح pages_build_output_dir إلى هذا الملف الآن.
+# وجوده يجعل Cloudflare Pages يعتبر هذا الملف مصدر الإعدادات بدل لوحة التحكم،
+# وقد يكسر النشر الحالي بسبب database_id النائب أدناه.
+# ربط D1 في الإنتاج يتم من لوحة Pages (Settings → Functions → D1 bindings) باسم DB.
+#
+# لا أسرار هنا. الأسرار محلياً في ملف .dev.vars (غير مرفوع) وفي الإنتاج من لوحة Cloudflare:
+#   SYNC_SECRET, ALLOWED_EDITORS, ALLOWED_IMAGE_HOSTS
+#   لوحة الإدارة (/admin): ACCESS_TEAM_DOMAIN, ACCESS_AUD  (راجع ADMIN.md)
+#   للتطوير المحلي فقط في .dev.vars: ADMIN_DEV_EMAIL (يعمل على localhost فقط)
+
+name = "blv-play"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blv-play-db"
+# نائب فقط. استبدله بمعرّف قاعدة حقيقية بعد إنشائها (لا ننشئ شيئاً في هذه المرحلة).
+database_id = "REPLACE_WITH_REAL_DATABASE_ID"
+migrations_dir = "migrations"

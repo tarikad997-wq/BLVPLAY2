@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ResultProvider } from "./context/ResultContext";
 import { SiteLayout } from "./layout/SiteLayout";
 import { matchPath, usePathname } from "./lib/router";
+import { AdminApp } from "./pages/admin/AdminApp";
 import { CreatorSession } from "./pages/CreatorSession";
 import { FanPlay } from "./pages/FanPlay";
 import { ModeSelect } from "./pages/ModeSelect";
@@ -36,7 +37,14 @@ const ROUTES: readonly Route[] = [
   { path: "/faq", layout: "site", render: () => <Faq /> },
   { path: "/privacy-policy", layout: "site", render: () => <Privacy /> },
   { path: "/terms", layout: "site", render: () => <Terms /> },
-  { path: "/cookie-policy", layout: "site", render: () => <CookiePolicy /> }
+  { path: "/cookie-policy", layout: "site", render: () => <CookiePolicy /> },
+  // لوحة الإدارة: بلا هيكل الموقع، ومحمية بـ Cloudflare Access (انظر ADMIN.md).
+  { path: "/admin", layout: "bare", render: () => <AdminApp /> },
+  { path: "/admin/articles", layout: "bare", render: () => <AdminApp /> },
+  { path: "/admin/articles/new", layout: "bare", render: () => <AdminApp /> },
+  { path: "/admin/articles/:id", layout: "bare", render: () => <AdminApp /> },
+  { path: "/admin/log", layout: "bare", render: () => <AdminApp /> },
+  { path: "/admin/authors", layout: "bare", render: () => <AdminApp /> }
 ];
 
 function Routes() {

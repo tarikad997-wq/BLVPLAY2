@@ -34,3 +34,4 @@ npm run build      # يولّد robots/sitemap ثم tsc + vite build
 - نموذج التواصل لا يرسل شيئاً حتى تضبط `VITE_CONTACT_ENDPOINT` (نقطة استقبال JSON مثل Formspree) و`VITE_CONTACT_EMAIL` (بريد حقيقي).
 - `SITE_URL=https://دومينك npm run build` يولّد `sitemap.xml` و`robots.txt` بروابط مطلقة.
 - الصفحات تضبط `<title>` و`description` لكل مسار (`src/lib/useMeta.ts`). لا تُضف الإعلانات إلا بعد تحديث سياسة الخصوصية وسياسة Cookies.
+# BLVPLAY2
